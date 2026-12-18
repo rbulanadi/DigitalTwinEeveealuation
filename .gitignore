@@ -1,0 +1,8 @@
+# never commit credentials or local data
+*.ipynb
+.env
+*.h5
+*.zip
+__pycache__/
+result_p*.json
+results/
