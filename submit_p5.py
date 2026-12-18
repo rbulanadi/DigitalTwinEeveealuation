@@ -22,6 +22,8 @@ if not (a.run or a.h5):
     print("submit_p5.py: give the scans to analyse with --h5 FILE and/or --run RUN_ID (this script does not scan)")
     sys.exit(2)
 a.h5 = [os.path.abspath(p) for p in a.h5]   # before entry changes to this script's folder
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lib"))   # shared code
 import entry
 import p5_tip_estimate as M
 t0 = time.time()

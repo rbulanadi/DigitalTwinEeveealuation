@@ -31,6 +31,6 @@ def start(key=None, peak=False):
 def report(problem, res, t0):
     res = {k: (v.item() if hasattr(v, "item") else v) for k, v in res.items()}
     res.update(problem=problem, wall_s=time.time() - t0)
-    with open(f"result_{problem}.json", "w") as fh:
+    with open(os.path.join(os.path.dirname(os.getcwd()), f"result_{problem}.json"), "w") as fh:
         json.dump(res, fh, indent=1, default=str)
     print("RESULT " + json.dumps(res, default=str), flush=True)

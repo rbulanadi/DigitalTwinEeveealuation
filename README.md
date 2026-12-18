@@ -1,33 +1,44 @@
-# Submission: AFM Digital Twin Hackathon, problems 1-5
+# AFM Digital Twin Hackathon: submission (problems 1-5)
 
-One script per problem. Put your API key in API_KEY at the top of each submit_pN.py (or set $AFM_KEY),
-choose the sample, probe and scan size on the twin, then run (afm_client.py is included):
+One script per problem. Each runs on its own, with no input during the run, on the AFM digital twin.
 
-    python submit_p1.py    # best image under the 10 nN cap
-    python submit_p2.py    # stable repulsive mode at the lowest force
-    python submit_p3.py    # fastest attractive-mode scan
-    python submit_p4.py    # self-tuning integral gain, line by line
-    python submit_p5.py --h5 images.h5 [--h5 ...]    # blind tip estimation from given image files (no scanning)
-    python submit_p5.py --run RUN_ID [--run ...]     # ... or from existing image runs on the twin
+| Script | Problem | Output |
+|---|---|---|
+| `submit_p1.py` | 1. Best image under the 10 nN force cap | final image (run id) |
+| `submit_p2.py` | 2. Stable repulsive mode at the lowest force | final image (run id) |
+| `submit_p3.py` | 3. Fastest attractive-mode scan | final image (run id) and its scan rate |
+| `submit_p4.py` | 4. Self-tuning integral gain, line by line | the image scanned while tuning (run id), lines to settle |
+| `submit_p5.py` | 5. Blind tip estimation | tip shape, radius (nm), half-angle (deg) |
 
-The method for each problem, the evidence from the twin and the known limitations are in SUBMISSION_REPORT.md.
-One entry per problem: these five scripts are the whole submission.
+`lib/` holds the shared code and the force model; the scripts load it themselves.
 
-Each prints its progress and a final line `RESULT {json}` (also saved as result_pN.json): the final image's
-run id, the settings used and timings; for problem 5 the tip estimate.
+## Requirements
 
-Channels: the scripts read only what a real microscope has: Height, Amplitude, Phase and Deflection (and the
-probe's spring constant from the settings). They never read Truth, MaxForce, MinForce or NormMean.
+Python 3.10 or later with `numpy scipy scikit-learn joblib requests pandas h5py`.
 
-Force safety without MaxForce: force_model.joblib judges each scan line from a summary of its Amplitude, Phase,
-Deflection and Height (lowest relative amplitude, phase dips, deflection swings, steepest slope) and the probe's
-spring constant: a gradient-boosted classifier trained on 100 runs of the twin (6,142 lines), where MaxForce was
-used as the label for training only (see train_force_lines.py). On held-out runs it flagged 84 % of the lines
-above 8 nN and all lines between 4 and 8 nN, with false alarms on 0.2 % of safe lines. A flagged line makes the
-search back off at once; final images are watched line by line and retaken more gently (more lines, lighter
-tapping, higher gain) if a line is flagged. The search also walks cautiously (smaller steps as force rises, never
-firmer than a setting that was flagged), which covers part of the lines the estimate misses.
+## Inputs
 
-Packages: numpy, scipy, scikit-learn (the version used to train force_model.joblib: see below), joblib, requests.
+* **API key:** put it in `API_KEY` at the top of a script, or set the environment variable `AFM_KEY`.
+* **Problems 1-4:** first set the predefined conditions on the twin: sample, probe, scan size, points and lines. Each
+  script reads them from the twin, measures its own tune sweep and sets its own drive frequency. Then run, e.g.:
 
-Trained with scikit-learn 1.8.0.
+      python submit_p1.py
+
+* **Problem 5** analyses scans it is given and never scans:
+
+      python submit_p5.py --h5 images.h5 [--h5 other.h5 ...]   # downloaded image files (Height and scan size only)
+      python submit_p5.py --run RUN_ID [--run RUN_ID ...]      # existing image runs on the twin
+
+  Several scans of the same tip are combined into one estimate.
+
+## Outputs and how to evaluate
+
+Each script prints its progress and ends with one line `RESULT {json}`, also written to `result_pN.json` next to it.
+
+* **Problems 1-4:** `run_id` is the final image on the twin. Evaluate that run: MaxForce at or below 10 nN, and Height
+  against Truth (problems 1, 3); repulsive share and MaxForce (problem 2); feedback error, trace-retrace and
+  `settle_lines` (problem 4). Problem 3 also reports `rate_hz`, the scan rate of the final image.
+* **Problem 5:** `shape` (`sphere` or `punch`), `radius_nm` and `half_angle`, to compare with the true tip.
+
+During the run the scripts read only Amplitude, Phase, Deflection, Height and ZSensor; MaxForce, MinForce, NormMean
+and Truth are never read, and problem 5 never reads the tip parameters stored in an image file.

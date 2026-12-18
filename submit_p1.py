@@ -1,6 +1,8 @@
 """submit_p1.py -- Problem 1: best image under the 10 nN force cap. Run with $AFM_KEY set."""
 import time
 import numpy as np
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lib"))   # shared code
 import entry
 
 API_KEY = "afm_PUT_YOUR_KEY_HERE"          # judges: replace with your key (or set $AFM_KEY)
