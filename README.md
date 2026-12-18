@@ -2,6 +2,8 @@
 
 One script per problem. Each runs on its own, with no input during the run, on the AFM digital twin.
 
+The two-page report describing the approach is [`Hackathon3_3-01.pdf`](Hackathon3_3-01.pdf).
+
 | Script | Problem | Output |
 |---|---|---|
 | `submit_p1.py` | 1. Best image under the 10 nN force cap | final image (run id) |
